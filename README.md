@@ -29,7 +29,7 @@ Danach `http://localhost:8000` aufrufen. Die Oberfläche ist auf 1920 × 1080 au
   - Production List, File Transfer
   - Extra Buttons, Monitoring Panel
   - Strip Assign (neues Layout ab Software 10.12) und Strip Faders (klassische Faderansicht)
-- **Neue Strip-Assign-Seite:** alle sechs Bänke mit Bays wie an der Oberfläche (1st und 2nd Layer), Kanalliste mit Metering, Zuweisen einzelner oder mehrerer Kanäle, Verschieben, Duplizieren, Tauschen, Löschen, Access, Labels, Farben und Formatwechsel, auch per Ziehen und Ablegen.
+- **Neue Strip-Assign-Seite:** oben „Strips“ mit einer Zeile pro Bank (Strips 1–16 | Main | Strips 17–32), Streifen mit Meter, senkrechter Beschriftung und Farbleiste; Werkzeuge Move, Duplicate, Swap, Remove, Label, Color, Access, Flip Layer und View. Unten die einblendbare Channel List nach Kanaltyp, aus der Kanäle per Klick oder Ziehen auf Streifen gelegt werden.
 - **Access/Assign-Fenster** (Strg+Q): Kanalwahl per Tastenfeld, Streifenzuweisung (z. B. FIRST LAST), Bänke und Layer, Labels, Copy/Reset, Couple/Link, Module ISO.
 - **Pegelsimulation:** Gain, EQ und Filter, Gate, Expander, Kompressor, Limiter, De-Esser, Fader, VCA, Mute-Gruppen, Automix, Busse, Monitoring und Loudness wirken sich auf die Meter aus.
 - **Speichern:** Produktionen, Snapshots, Presets und Konfiguration werden echt gespeichert und wieder geladen, inklusive Snapshot-Isolates und Überblendungen aus der Cuelist.
