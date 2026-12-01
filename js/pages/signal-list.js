@@ -281,7 +281,7 @@ const SignalList = (() => {
       { label: 'Signal Ownership Groups', dis: true },
       { label: 'Manage Signal Routing Presets', dis: true },
       { sep: true },
-      { label: 'Follow Channel Access', check: sl.follow, action: () => { sl.follow = !sl.follow; } },
+      { label: 'Follow Channel Access', check: sl.follow, action: () => { sl.follow = !sl.follow; sl.followed = null; } },
       { label: 'Step Connect Mode', check: sl.step, action: () => { sl.step = !sl.step; } },
       { label: 'Show Signal Mode', check: false, dis: true },
       { label: 'Show Signal Tooltips', check: sl.tips, action: () => { sl.tips = !sl.tips; } },
@@ -297,11 +297,19 @@ const SignalList = (() => {
       const mid = h('div', { class: 'sl-mid' }, svg);
       lines(svg, L.t, R.t, mid);
       // Follow Channel Access
+      // Auswahl nur nachziehen, wenn sich der Kanal in Access ändert –
+      // eine manuelle Auswahl in der Liste bleibt sonst erhalten.
       UI.bind(() => {
-        if (!sl.follow) return;
-        const c = App.ach(); if (!c || c.type !== 'INP') return;
-        const id = `dsp:${c.id}:in:${Model.legs(c.fmt)[0]}`;
-        if (sl.dst.sel[0] !== id) { sl.dst.sel = [id]; sl.dst.dir = ['DSP Inputs', 'Inputs']; }
+        const c = App.ach();
+        const acc = c ? App.sys.id + ':' + c.id : '';
+        if (!sl.follow) { sl.followed = acc; return; }
+        if (sl.followed === acc) return;
+        sl.followed = acc;
+        if (!c || c.type !== 'INP') return;
+        sl.dst.sel = [`dsp:${c.id}:in:${Model.legs(c.fmt)[0]}`];
+        sl.dst.anchor = sl.dst.sel[0];
+        sl.dst.dir = ['DSP Inputs', 'Inputs'];
+        sl.dst.view = 'browse';
       });
       const foot = h('div', { class: 'sl-foot' },
         UI.btn('User Label', { ico: 'edit', cls: 'slb', dis: () => !sl.src.sel.length, click: () => labelWin('src') }),
