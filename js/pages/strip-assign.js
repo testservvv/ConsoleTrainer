@@ -27,12 +27,13 @@
       if (label.textContent !== l) label.textContent = l;
       db.vf.style.visibility = c ? '' : 'hidden';
       label.classList.toggle('acc', !!(c && App.ach() && App.ach().id === c.id));
+      label.style.boxShadow = c && c.color ? `inset 0 3px 0 ${c.color}` : '';
     });
     label.addEventListener('click', () => { const x = id(); if (x) App.setAccess(x); });
     return el;
   }
-  Pages['strip-assign'] = {
-    title: 'Strip Assign',
+  Pages['strip-faders'] = {
+    title: 'Strip Faders',
     render(root) {
       const wrap = h('div', { class: 'sa scroll' });
       for (let i = 0; i < AccessAssign.total(); i++) wrap.append(strip(i));

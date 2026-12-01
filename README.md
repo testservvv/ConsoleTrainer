@@ -27,11 +27,13 @@ Danach `http://localhost:8000` aufrufen. Die Oberfläche ist auf 1920 × 1080 au
   - System Settings, DSP Configuration, Custom Functions, Command Triggers
   - Snapshot List, Cuelist, Trim, Iso und Fade Sets
   - Production List, File Transfer
-  - Extra Buttons, Monitoring Panel, Strip Assign
+  - Extra Buttons, Monitoring Panel
+  - Strip Assign (neues Layout ab Software 10.12) und Strip Faders (klassische Faderansicht)
+- **Neue Strip-Assign-Seite:** alle sechs Bänke mit Bays wie an der Oberfläche (1st und 2nd Layer), Kanalliste mit Metering, Zuweisen einzelner oder mehrerer Kanäle, Verschieben, Duplizieren, Tauschen, Löschen, Access, Labels, Farben und Formatwechsel, auch per Ziehen und Ablegen.
 - **Access/Assign-Fenster** (Strg+Q): Kanalwahl per Tastenfeld, Streifenzuweisung (z. B. FIRST LAST), Bänke und Layer, Labels, Copy/Reset, Couple/Link, Module ISO.
 - **Pegelsimulation:** Gain, EQ und Filter, Gate, Expander, Kompressor, Limiter, De-Esser, Fader, VCA, Mute-Gruppen, Automix, Busse, Monitoring und Loudness wirken sich auf die Meter aus.
 - **Speichern:** Produktionen, Snapshots, Presets und Konfiguration werden echt gespeichert und wieder geladen, inklusive Snapshot-Isolates und Überblendungen aus der Cuelist.
-- **Lernhilfe** (F1 oder ? → Lernhilfe): 16 Übungen mit automatischer Erfolgskontrolle, dazu eine Seitenübersicht, die Tastenkürzel und ein Glossar.
+- **Lernhilfe** (F1 oder ? → Lernhilfe): 17 Übungen mit automatischer Erfolgskontrolle, dazu eine Seitenübersicht, die Tastenkürzel und ein Glossar.
 
 ## Bedienung in Kürze
 
@@ -58,7 +60,7 @@ js/app.js           Systeme, Online/Offline, Speicherung
 js/shell.js         Fenster, Kopfzeile, Statusleiste, Navigation, Tastatur
 js/ops.js           Kanal-Operationen (Link, Couple, Presets, Copy/Reset)
 js/access-assign.js Access/Assign-Fenster und Desk-Operationen
-js/pages/*.js       die einzelnen Displays
+js/pages/*.js       die einzelnen Displays (strip-assign-new.js = neue Strip-Assign-Seite)
 js/help.js          Lernhilfe und Übungen
 js/startup.js       Product Selection, Boot, Connection, Info, Updater
 build.py            erzeugt dist/konsolen-trainer.html als Einzeldatei

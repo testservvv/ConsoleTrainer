@@ -14,17 +14,18 @@ const Help = (() => {
   const EX = [
     { t: 'Online gehen', d: 'Öffne Settings → Connection. Rechtsklick auf „Studio 1 mc2 56“ → Connect → OK. Unten rechts in der Statusleiste zeigt das Wolken-Symbol (Tooltip) die verbundene IP-Adresse.', ok: () => App.online() },
     { t: 'Seiten wechseln', d: 'Öffne über das Seitenmenü (☰ neben dem Logo oder Page in der Menüleiste) das Main Display und anschließend Bus Assign. Mit den Pfeilen ‹ › neben dem Seitenmenü springst du zwischen den zuletzt besuchten Seiten.', ok: () => D().visited && D().visited['main-display'] && D().visited['bus-assign'] },
-    { t: 'Kanal in Access holen', d: 'Öffne Page → Strip Assign und drücke bei „Vox Lead“ (Strip 13) die Sel-Taste. Der Kanal erscheint oben im Access-Feld (INP 13 / Vox Lead).', ok: () => isStudio1() && sys().access === 'INP13' },
+    { t: 'Kanal in Access holen', d: 'Öffne Page → Strip Assign → Strip Faders und drücke bei „Vox Lead“ (Strip 13) die Sel-Taste. Der Kanal erscheint oben im Access-Feld (INP 13 / Vox Lead).', ok: () => isStudio1() && sys().access === 'INP13' },
     { t: 'Kanal per Access/Assign-Tastatur wählen', d: 'Öffne Window → Access/Assign (Strg+Q). Drücke INP und dann 2. Die Snare (INP 2) ist jetzt in Access.', ok: () => isStudio1() && sys().access === 'INP2' && D().flags && D().flags.keypad },
     { t: 'EQ einstellen', d: 'Mit der Snare (INP 2) in Access: Main Display öffnen, EQ ist eingeschaltet. Hebe Band 3 auf mindestens +3.00dB an (Feld anklicken und Pfeiltasten, Mausrad oder +).', ok: () => isStudio1() && ch('INP2') && ch('INP2').eq.on && ch('INP2').eq.b[2].gain >= 3 },
     { t: 'Kompressor aktivieren', d: 'Hole „E-Git“ (INP 8) in Access, schalte im Main Display den Compressor ein (Taste in der unteren Reihe) und stelle die Ratio auf mindestens 4:1 (Compressor-Grafik anklicken öffnet die Parameter).', ok: () => isStudio1() && ch('INP8') && ch('INP8').comp.on && ch('INP8').comp.ratio >= 4 },
     { t: 'Aux-Send setzen', d: 'Mit „A-Git“ (INP 9) in Access: Page → Buses → Bus Assign. Schalte AUX 1 („Mon 1“) ein (grün) und stelle den Pegel auf mindestens -10dB.', ok: () => isStudio1() && ch('INP9') && ch('INP9').aux[1] && ch('INP9').aux[1].on && ch('INP9').aux[1].level >= -10 },
     { t: 'Signal verbinden', d: 'Signal List: links Miscellaneous → Oscillator → „Sine 1“ wählen; rechts DSP Inputs → Inputs → „Input 30 Mono“ wählen; dann Connect. Die Linie in der Mitte zeigt die Verbindung.', ok: () => isStudio1() && sys().mixer.conn['dsp:INP30:in:M#A'] === 'misc:sine1' },
-    { t: 'VCA benutzen', d: 'Senke den VCA 1 „Drums“ um mindestens 6 dB ab (z. B. Strip Assign → Main 1, oder VCA 1 in Access holen und im Main Display den Fader ziehen). Alle Drum-Kanäle werden leiser – ihre eigenen Fader bewegen sich nicht.', ok: () => isStudio1() && ch('VCA1') && ch('VCA1').fader.level <= -6 },
+    { t: 'VCA benutzen', d: 'Senke den VCA 1 „Drums“ um mindestens 6 dB ab (z. B. Strip Faders → Main 1, oder VCA 1 in Access holen und im Main Display den Fader ziehen). Alle Drum-Kanäle werden leiser – ihre eigenen Fader bewegen sich nicht.', ok: () => isStudio1() && ch('VCA1') && ch('VCA1').fader.level <= -6 },
     { t: 'Snapshot speichern', d: 'Page → Snapshots → Snapshot List: Ordner wählen und „Save“ drücken. Ein neuer Snapshot „snapshot0000…“ entsteht und erscheint oben rechts als Last Snapshot.', ok: () => D().flags && D().flags.snapSaved },
     { t: 'Snapshot laden', d: 'Wähle im Ordner „Show“ den Snapshot „Moderation“ und drücke Load. Beobachte die Fader der Moderationsmikros und Gruppen.', ok: () => isStudio1() && sys().lastSnap === 'Moderation' },
-    { t: 'Cuelist mit Überblendung', d: 'Page → Snapshots → Cuelist: drücke mehrmals GO / NEXT. Bei Cues mit Fade-Zeit fahren die Fader sichtbar (z. B. im Strip Assign).', ok: () => isStudio1() && sys().mixer.cuePos >= 2 },
-    { t: 'Faderstreifen zuweisen (FIRST LAST)', d: 'Hole INP 33 in Access. Access/Assign: FIRST LAST drücken, dann im Strip Assign Sel auf Strip 1 und Sel auf Strip 4. Die Streifen 1–4 zeigen jetzt INP 33–36.', ok: () => D().flags && D().flags.firstlast },
+    { t: 'Cuelist mit Überblendung', d: 'Page → Snapshots → Cuelist: drücke mehrmals GO / NEXT. Bei Cues mit Fade-Zeit fahren die Fader sichtbar (z. B. in Strip Faders).', ok: () => isStudio1() && sys().mixer.cuePos >= 2 },
+    { t: 'Faderstreifen zuweisen (FIRST LAST)', d: 'Hole INP 33 in Access. Access/Assign: FIRST LAST drücken, dann in Strip Faders Sel auf Strip 1 und Sel auf Strip 4. Die Streifen 1–4 zeigen jetzt INP 33–36.', ok: () => D().flags && D().flags.firstlast },
+    { t: 'Neue Strip-Assign-Seite', d: 'Page → Strip Assign: Bank B3 anzeigen, links unter INP die Kanäle INP 1 bis INP 8 markieren (INP 1 anklicken, mit Umschalt INP 8) und auf „Strip 1“ (1st Layer) klicken oder hinüberziehen. Färbe sie danach mit Colour ein.', ok: () => { const b = sys() && sys().mixer.desk.banks[2]; return !!b && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => b[i] && b[i][0] === 'INP' + (i + 1)) && !!ch('INP1') && !!ch('INP1').color; } },
     { t: 'Production sichern', d: 'Page → Production → Production List: Mit Update die aktive Production überschreiben oder mit Save eine neue anlegen. Erst dadurch werden auch neue Snapshots dauerhaft gespeichert!', ok: () => D().flags && D().flags.prodSaved },
     { t: 'Production übertragen (online)', d: 'Page → Production → File Transfer: links „Local Control System → Productions“ anklicken (Ziel), rechts unter Studio 1 → Productions eine Production wählen, Rechtsklick → Transfer.', ok: () => D().flags && D().flags['transfer:Production:toLocal'] },
     { t: 'Offline vorbereiten', d: 'Trenne die Verbindung (Settings → Connection → Rechtsklick → Disconnect). Lade offline in der Production List die übertragene Production. Jetzt kannst du ohne Konsole Einstellungen vorbereiten.', ok: () => D().flags && D().flags['prodLoaded:local'] && !App.online() },
@@ -40,7 +41,7 @@ const Help = (() => {
     ['Production List / File Transfer', 'Strg+8', 'Produktionen laden/speichern; Dateien zwischen Local Control System, Konsole und Shared Folder übertragen.'],
     ['Extra Buttons', '–', 'Frei programmierbare Touch-Tasten.'],
     ['Monitoring Panel', '–', 'Regieraum-Abhöre (CRM 1/2), DIM, CUT, AFL/PFL, Talkback, Kopfhörer, Cuelist-Tasten.'],
-    ['Strip Assign', 'Strg+9', 'Virtuelle Faderstreifen: Meter, Flip, Sel, Mute, Pegel, Fader, Label.'],
+    ['Strip Assign / Strip Faders', 'Strg+9', 'Strip Assign (ab Software 10.12): Bänke und Bays der Oberfläche im Überblick, Kanäle zuweisen, verschieben, duplizieren, tauschen, Labels und Farben. Strip Faders: virtuelle Faderstreifen mit Meter, Flip, Sel, Mute, Pegel, Fader, Label.'],
   ];
   const KEYS = [
     ['Strg+1 … Strg+9', 'Seitengruppe aufrufen; erneut drücken wechselt zur nächsten Seite der Gruppe. Falls der Browser Strg+Ziffer selbst nutzt: Alt+Umschalt+Ziffer.'],
@@ -117,7 +118,7 @@ const Help = (() => {
               h('div', { class: 'ex-t' }, h('b', {}, e.t), h('div', {}, e.d)))));
             body.append(h('div', { class: 'row' }, UI.btn('Fortschritt zurücksetzen', { click: () => { D().done = {}; D().flags = {}; D().visited = {}; App.save(); render(); } })));
           } else if (ui.tab === 'pages') {
-            body.append(h('div', { class: 'hint' }, 'Die Software zeigt dieselben Seiten wie das zentrale GUI der Konsole. Ergänzt werden Strip Assign (virtuelle Fader) und File Transfer.'));
+            body.append(h('div', { class: 'hint' }, 'Die Software zeigt dieselben Seiten wie das zentrale GUI der Konsole. Ergänzt werden Strip Assign/Strip Faders und File Transfer.'));
             for (const [n, k, d] of PAGES) body.append(h('div', { class: 'kv' }, h('b', {}, n), h('span', { class: 'kv-k' }, k), h('div', {}, d)));
           } else if (ui.tab === 'keys') {
             for (const [k, d] of KEYS) body.append(h('div', { class: 'kv' }, h('span', { class: 'kbd' }, k), h('div', {}, d)));

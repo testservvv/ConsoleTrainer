@@ -671,6 +671,58 @@ body.narrow #rotate-hint { display: block; position: fixed; left: 12px; right: 1
 
 .exp-ta { width: 100%; height: 260px; background: #111; color: #cfe3cf; border: 1px solid #333; border-radius: 6px; padding: 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; resize: none; outline: none; }
 
+/* ---------------- Strip Assign (neu) ---------------- */
+.sa2 { position: absolute; inset: 0; display: grid; grid-template-columns: 470px minmax(0, 1fr); gap: 6px; }
+.sa2-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.sa2-h { font-size: 17px; font-weight: 700; padding: 2px 4px; }
+.sa2-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.sa2-head, .sa2-row { display: grid; grid-template-columns: 12px 64px minmax(0, 1fr) 38px 84px 70px; gap: 8px; align-items: center; padding: 0 8px; }
+.sa2-head { font-size: 12px; color: #9a9a9a; height: 22px; }
+.sa2-list { flex: 1; min-height: 0; background: #1d1d1d; border-radius: 4px; }
+.sa2-row { height: 34px; font-size: 14px; cursor: default; border-bottom: 1px solid #262626; }
+.sa2-row:hover { background: #2c2c2c; }
+.sa2-row.sel, .sa2-row.sel:hover { background: var(--blue); color: #fff; }
+.sa2-row.acc .sa2-n { color: var(--yellow); }
+.sa2-row.sel.acc .sa2-n { color: #fff; text-decoration: underline; }
+.sa2-row .hbar { margin: 0; height: 5px; }
+.sa2-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #555; }
+.sa2-n { color: #bdbdbd; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sa2-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa2-f { width: 32px; }
+.sa2-w { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa2-row.sel .sa2-w, .sa2-row.sel .sa2-n { color: #e6f0ff; }
+.sa2-selinfo { font-size: 13px; color: #bbb; min-height: 18px; }
+.sa2-main { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.sa2-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sa2-banks, .sa2-modes { display: flex; gap: 4px; align-items: center; }
+.sa2-bank { width: 74px; }
+.sa2-mode { min-width: 92px; }
+.sa2-pal { display: flex; gap: 8px; align-items: center; }
+.sa2-sw { width: 30px; height: 30px; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+.sa2-sw.on { border-color: #fff; box-shadow: 0 0 0 2px #000 inset; }
+.sa2-status { font-size: 14px; color: var(--yellow); min-height: 18px; }
+.sa2-bays { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; }
+.sa2-bay { background: #1d1d1d; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sa2-bay.main { background: #1f1d23; }
+.sa2-bh { font-size: 13px; font-weight: 700; color: #cfcfcf; }
+.sa2-strips { display: grid; grid-template-columns: repeat(8, 64px); gap: 4px; }
+.sa2-col { display: flex; flex-direction: column; gap: 4px; }
+.sa2-sn { font-size: 11px; color: #9a9a9a; text-align: center; white-space: nowrap; }
+.sa2-cell { position: relative; height: 82px; border-radius: 4px; background: var(--tint-inp); padding: 8px 4px 4px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; border: 1.5px solid transparent; overflow: hidden; }
+.sa2-cell.t-none { background: #262626; }
+.sa2-cell:hover { filter: brightness(1.2); }
+.sa2-cell.live { border-color: #cfcfcf; }
+.sa2-cell.acc { box-shadow: inset 0 0 0 2px var(--yellow); }
+.sa2-cell.pick { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange); }
+.sa2-cell.drop { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.sa2-cbar { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.sa2-cl { font-size: 9px; color: #7d7d7d; position: absolute; right: 4px; top: 6px; }
+.sa2-cn { font-size: 11px; color: #aaa; white-space: nowrap; }
+.sa2-clab { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.sa2-cell .hbar { margin: 0; }
+.hbar.off { background: #1a1a1a; }
+.sa2-legend { font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -963,6 +1015,7 @@ const Model = (() => {
       fader: { level: type === 'INP' ? -128 : 0, mute: false, afl: false, pfl: false },
       aux: {}, grp: [], sum: [], vca: [],
       meterPick: type === 'INP' ? 'Pre Fader' : 'Post Fader',
+      color: null,
       order: ['filters', 'eq', 'insert', 'gate', 'exp', 'comp', 'lim', 'deess', 'delay', 'digamp'],
       snapIso: false,
     };
@@ -3314,9 +3367,9 @@ const Shell = (() => {
     { key: 'production', label: 'Production', sc: 'Ctrl+8', n: 8, pages: ['production-list', 'file-transfer'] },
     { key: 'extra', label: 'Extra Buttons', pages: ['extra-buttons'] },
     { key: 'monitoring', label: 'Monitoring Panel', pages: ['monitoring-panel'] },
-    { key: 'strip', label: 'Strip Assign', sc: 'Ctrl+9', n: 9, pages: ['strip-assign'] },
+    { key: 'strip', label: 'Strip Assign', sc: 'Ctrl+9', n: 9, pages: ['strip-assign', 'strip-faders'] },
   ];
-  const NO_CMETER = new Set(['strip-assign', 'metering-1', 'metering-2', 'metering-3', 'metering-4', 'main-faders', 'monitoring-panel']);
+  const NO_CMETER = new Set(['strip-assign', 'strip-faders', 'metering-1', 'metering-2', 'metering-3', 'metering-4', 'main-faders', 'monitoring-panel']);
   const st = { page: null, hist: [], hi: -1, els: {} };
 
   /* ---------------- Aufbau ---------------- */
@@ -3489,7 +3542,7 @@ const Shell = (() => {
   function buildCMeter() {
     const chs = mainStripChannels();
     const m = App.sys.mixer;
-    const key = chs.join(',') + '|' + chs.map((id) => (id && m.channels[id] ? m.channels[id].label + m.channels[id].fmt : '')).join(',') + App.sys.id;
+    const key = chs.join(',') + '|' + chs.map((id) => (id && m.channels[id] ? m.channels[id].label + m.channels[id].fmt + m.channels[id].color : '')).join(',') + App.sys.id;
     if (key === cmKey && st.els.cm.childElementCount) return;
     cmKey = key;
     const cm = st.els.cm;
@@ -3499,7 +3552,7 @@ const Shell = (() => {
       const cell = h('div', { class: 'cm-cell t-' + (c ? Model.TYPE_INFO[c.type].tint : 'none') + (c && c.fmt !== 'mono' ? ' wide' : '') });
       if (c) {
         cell.append(W.chMeter(() => id, { scale: 'compact', point: 'Post Fader' }));
-        cell.append(h('div', { class: 'cm-lbl' }, c.label || Model.chName(c)));
+        cell.append(h('div', { class: 'cm-lbl', style: c.color ? { boxShadow: `inset 0 3px 0 ${c.color}` } : {} }, c.label || Model.chName(c)));
         cell.addEventListener('click', () => App.setAccess(id));
       } else {
         cell.append(W.meter({ ch: () => null, legs: () => ['M'], scale: 'compact', ctx: false }), h('div', { class: 'cm-lbl' }, ''));
@@ -4250,12 +4303,13 @@ const AccessAssign = (() => {
       if (label.textContent !== l) label.textContent = l;
       db.vf.style.visibility = c ? '' : 'hidden';
       label.classList.toggle('acc', !!(c && App.ach() && App.ach().id === c.id));
+      label.style.boxShadow = c && c.color ? `inset 0 3px 0 ${c.color}` : '';
     });
     label.addEventListener('click', () => { const x = id(); if (x) App.setAccess(x); });
     return el;
   }
-  Pages['strip-assign'] = {
-    title: 'Strip Assign',
+  Pages['strip-faders'] = {
+    title: 'Strip Faders',
     render(root) {
       const wrap = h('div', { class: 'sa scroll' });
       for (let i = 0; i < AccessAssign.total(); i++) wrap.append(strip(i));
@@ -4263,6 +4317,251 @@ const AccessAssign = (() => {
         h('span', { class: 'hint' }, 'Bank:'), (() => { const s = h('b', {}); UI.bind(() => { s.textContent = 'B' + (M().desk.bank + 1); }); return s; })(),
         h('span', { class: 'hint' }, ' · Sel = Kanal in Access holen · Window → Access/Assign (Strg+Q) für Bank/Layer/Zuweisung · Rechtsklick auf Meter = Pick-up'));
       root.append(h('div', { class: 'sa-wrap' }, wrap, bar));
+    },
+  };
+})();
+
+</script>
+<script>
+/* js/pages/strip-assign-new.js */
+'use strict';
+/* =====================================================================
+   Strip Assign (neues Layout ab Software 10.12):
+   Übersicht aller 6 Bänke in Bays wie an der Oberfläche, Kanalliste mit
+   Metering, Zuweisen (einzeln/mehrfach), Verschieben, Duplizieren,
+   Tauschen, Löschen, Access, Labels, Farben und Formatwechsel.
+   Eigene Umsetzung nach der Funktionsbeschreibung der Release Notes.
+   ===================================================================== */
+(() => {
+  const { h, icon } = U;
+  const M = () => App.sys.mixer;
+  const D = () => App.sys.mixer.desk;
+  const P = () => Model.PRODUCTS[App.product];
+  const BAY = 8;
+  const COLOURS = ['#e5484d', '#f76b15', '#ffc53d', '#46a758', '#12a594', '#0090ff', '#3e63dd', '#8e4ec6', '#d6409f', '#8d8d8d'];
+  const MODES = [
+    ['assign', 'Assign', 'Markierte Kanäle (links) per Klick auf einen Streifen zuweisen – mehrere Kanäle landen auf aufeinanderfolgenden Streifen'],
+    ['move', 'Move', 'Streifen anklicken, dann Zielstreifen: Kanal wird verschoben'],
+    ['dup', 'Duplicate', 'Streifen anklicken, dann Zielstreifen: Kanal liegt danach auf beiden'],
+    ['swap', 'Swap', 'Zwei Streifen nacheinander anklicken: Zuweisungen werden getauscht'],
+    ['clear', 'Clear', 'Klick auf einen Streifen entfernt die Zuweisung'],
+    ['access', 'Access', 'Klick auf einen Streifen holt den Kanal in Access'],
+    ['colour', 'Colour', 'Farbe wählen, dann Streifen oder markierte Kanäle einfärben'],
+  ];
+  const ui = { bank: null, mode: 'assign', filter: 'INP', sel: [], anchor: null, pick: null, colour: COLOURS[5] };
+
+  /* ---------------- Helfer ---------------- */
+  function bays() {
+    const p = P(), out = [];
+    for (let s = 0; s < p.strips; s += BAY) out.push({ name: `Bay ${out.length + 1}`, from: s, to: Math.min(s + BAY, p.strips), main: false });
+    for (let s = 0; s < p.main; s += BAY) out.push({ name: `Main ${s + 1}–${Math.min(s + BAY, p.main)}`, from: p.strips + s, to: p.strips + Math.min(s + BAY, p.main), main: true });
+    return out;
+  }
+  const section = (i) => (i < P().strips ? [0, P().strips] : [P().strips, P().strips + P().main]);
+  const stripName = (i) => (i < P().strips ? `${i + 1}` : `M${i - P().strips + 1}`);
+  const cell = (b, i, l) => D().banks[b][i];
+  function locations() {
+    const map = {};
+    D().banks.forEach((bank, b) => bank.forEach((s, i) => [0, 1].forEach((l) => { const id = s[l]; if (id) (map[id] = map[id] || []).push(`B${b + 1}·${stripName(i)}${l ? '²' : ''}`); })));
+    return map;
+  }
+  function setFmt(ch, f) {
+    if (ch.fmt === f) return;
+    UI.confirm(`Change the format of ${Model.chName(ch)} to ${f}?\nDie Eingangsverbindungen des Kanals werden getrennt.`, () => {
+      for (const k of Object.keys(M().conn)) if (k.startsWith(`dsp:${ch.id}:in:`) || M().conn[k].startsWith(`dsp:${ch.id}:`)) delete M().conn[k];
+      ch.fmt = f; UI.changed();
+    }, { title: 'Channel Format' });
+  }
+  function editLabel(ch) {
+    UI.prompt(`User Label – ${Model.chName(ch)}`, ch.label, (v) => { ch.label = v.slice(0, 16); UI.changed(); }, { max: 16 });
+  }
+
+  /* ---------------- Aktionen auf Streifen ---------------- */
+  function assignAt(b, i, l, ids) {
+    const [, end] = section(i);
+    let n = 0;
+    for (const id of ids) { if (i + n >= end) break; cell(b, i + n, l)[l] = id; n++; }
+    UI.msg(n < ids.length ? `${n} von ${ids.length} Kanälen zugewiesen – Ende des Bereichs erreicht.` : `${n} Kanal/Kanäle ab Strip ${stripName(i)} (Bank B${b + 1}) zugewiesen.`);
+    if (typeof Help !== 'undefined') Help.flag('newStripAssign');
+  }
+  function twoStep(b, i, l) {
+    const src = ui.pick;
+    if (!src) {
+      if (ui.mode !== 'swap' && !cell(b, i, l)[l]) { UI.msg('Dieser Streifen ist leer – bitte einen belegten Streifen als Quelle wählen.'); return; }
+      ui.pick = { b, i, l }; return;
+    }
+    ui.pick = null;
+    if (src.b === b && src.i === i && src.l === l) return;
+    const a = cell(src.b, src.i, src.l), z = cell(b, i, l);
+    const va = a[src.l], vz = z[l];
+    if (ui.mode === 'move') { z[l] = va; a[src.l] = null; UI.msg(`${va} nach Strip ${stripName(i)} (B${b + 1}) verschoben.`); }
+    else if (ui.mode === 'dup') { z[l] = va; UI.msg(`${va} zusätzlich auf Strip ${stripName(i)} (B${b + 1}).`); }
+    else { z[l] = va; a[src.l] = vz; UI.msg('Zuweisungen getauscht.'); }
+  }
+  function cellClick(b, i, l, e) {
+    const id = cell(b, i, l)[l];
+    const ch = id && M().channels[id];
+    switch (ui.mode) {
+      case 'assign':
+        if (!ui.sel.length) { if (ch) App.setAccess(id); UI.msg('Zuerst links einen oder mehrere Kanäle markieren.'); return; }
+        assignAt(b, i, l, ui.sel); break;
+      case 'clear': cell(b, i, l)[l] = null; break;
+      case 'access': if (ch) App.setAccess(id); break;
+      case 'colour': if (ch) ch.color = ui.colour; break;
+      default: twoStep(b, i, l);
+    }
+    void e;
+    UI.changed();
+  }
+
+  /* ---------------- Kanalliste ---------------- */
+  function channelList() {
+    const wrap = h('div', { class: 'sa2-list scroll' });
+    let key = '';
+    const list = () => (ui.filter === 'ALL' ? Model.chList(M()) : Model.chList(M(), ui.filter));
+    UI.bind(() => {
+      const L = list();
+      const loc = locations();
+      const k = [ui.filter, ui.sel.join(','), App.sys.id, App.sys.access, L.map((c) => c.id + c.label + c.fmt + c.color + (loc[c.id] || []).join()).join('|')].join('#');
+      if (k === key) return; key = k;
+      wrap.textContent = '';
+      for (const c of L) {
+        const sel = ui.sel.includes(c.id);
+        const where = loc[c.id] || [];
+        const row = h('div', { class: 'sa2-row' + (sel ? ' sel' : '') + (App.ach() && App.ach().id === c.id ? ' acc' : ''), draggable: 'true' },
+          h('span', { class: 'sa2-dot', style: { background: c.color || 'transparent' } }),
+          h('span', { class: 'sa2-n' }, Model.chName(c)),
+          h('span', { class: 'sa2-l' }, c.label || ''),
+          h('span', { class: 'badge sa2-f' }, c.fmt === 'mono' ? 'M' : c.fmt === 'stereo' ? 'ST' : '5.1'),
+          h('span', { class: 'sa2-w', 'data-tip': where.length ? 'Zugewiesen: ' + where.join(', ') : 'Keinem Streifen zugewiesen' }, where.length ? where[0] + (where.length > 1 ? ` +${where.length - 1}` : '') : '–'),
+          W.hbar(() => Engine.lvl(c.id, 'Post Fader')));
+        row.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          if (e.ctrlKey || e.metaKey) ui.sel = sel ? ui.sel.filter((x) => x !== c.id) : [...ui.sel, c.id];
+          else if (e.shiftKey && ui.anchor) {
+            const a = L.findIndex((x) => x.id === ui.anchor), z = L.findIndex((x) => x.id === c.id);
+            ui.sel = L.slice(Math.min(a, z), Math.max(a, z) + 1).map((x) => x.id);
+          } else if (!sel || ui.sel.length > 1) { ui.sel = [c.id]; }
+          if (!e.shiftKey) ui.anchor = c.id;
+          UI.changed(true);
+        });
+        row.addEventListener('dblclick', () => App.setAccess(c.id));
+        row.addEventListener('dragstart', (e) => { const ids = ui.sel.includes(c.id) ? ui.sel : [c.id]; e.dataTransfer.setData('text/plain', JSON.stringify({ ids })); e.dataTransfer.effectAllowed = 'copy'; });
+        row.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          UI.ctx(e, [
+            { head: `${Model.chName(c)}  ${c.label}` },
+            { label: 'Channel to Access', action: () => App.setAccess(c.id) },
+            { label: 'Edit Label …', action: () => editLabel(c) },
+            { label: 'Format', dis: c.type !== 'INP', sub: [['mono', 'Mono'], ['stereo', 'Stereo'], ['5.1', 'Surround 5.1']].map(([f, l]) => ({ label: l, check: c.fmt === f, action: () => setFmt(c, f) })) },
+            { label: 'Colour', sub: [...COLOURS.map((col, n) => ({ label: `Farbe ${n + 1}`, check: c.color === col, action: () => { c.color = col; } })), { label: 'Keine Farbe', check: !c.color, action: () => { c.color = null; } }] },
+          ]);
+        });
+        wrap.append(row);
+      }
+    });
+    const tabs = h('div', { class: 'sa2-tabs' }, ...['INP', 'GRP', 'AUX', 'SUM', 'VCA', 'ALL'].map((t) => UI.btn(t === 'ALL' ? 'All' : t, { cls: 'small', on: () => ui.filter === t, onCls: 'on-blue', click: () => { ui.filter = t; } })));
+    const info = h('div', { class: 'sa2-selinfo' });
+    UI.bind(() => { info.textContent = ui.sel.length ? `${ui.sel.length} markiert: ${ui.sel.slice(0, 4).join(', ')}${ui.sel.length > 4 ? ' …' : ''}` : 'Kanäle markieren (Strg/Umschalt für mehrere), dann Streifen anklicken oder hinüberziehen'; });
+    return h('div', { class: 'panel sa2-left' }, h('div', { class: 'sa2-h' }, 'Channels'), tabs,
+      h('div', { class: 'sa2-head' }, h('span'), h('span', {}, 'Channel'), h('span', {}, 'Label'), h('span', {}, 'Fmt'), h('span', {}, 'Strip'), h('span', {}, 'Level')),
+      wrap, info,
+      h('div', { class: 'g2' },
+        UI.btn('Clear Selection', { cls: 'small', dis: () => !ui.sel.length, click: () => { ui.sel = []; } }),
+        UI.btn('Select All', { cls: 'small', click: () => { ui.sel = (ui.filter === 'ALL' ? Model.chList(M()) : Model.chList(M(), ui.filter)).map((c) => c.id); } })));
+  }
+
+  /* ---------------- Oberflächen-Übersicht ---------------- */
+  function surface() {
+    const area = h('div', { class: 'sa2-bays scroll' });
+    let key = '';
+    UI.bind(() => {
+      const b = ui.bank;
+      const k = [b, ui.mode, JSON.stringify(ui.pick), JSON.stringify(D().banks[b]), D().layer.join(''), D().bank, App.sys.access, App.sys.id,
+        Model.chList(M()).map((c) => c.label + c.color + c.fmt).join('|')].join('#');
+      if (k === key) return; key = k;
+      area.textContent = '';
+      for (const bay of bays()) {
+        const strips = h('div', { class: 'sa2-strips' });
+        for (let i = bay.from; i < bay.to; i++) {
+          const col = h('div', { class: 'sa2-col' }, h('div', { class: 'sa2-sn' }, bay.main ? `Main ${i - P().strips + 1}` : `Strip ${i + 1}`));
+          for (const l of [0, 1]) {
+            const id = cell(b, i, l)[l];
+            const ch = id && M().channels[id];
+            const onSurface = D().bank === b && (D().layer[i] || 0) === l;
+            const picked = ui.pick && ui.pick.b === b && ui.pick.i === i && ui.pick.l === l;
+            const c = h('div', { class: 'sa2-cell t-' + (ch ? Model.TYPE_INFO[ch.type].tint : 'none') + (onSurface ? ' live' : '') + (picked ? ' pick' : '') + (ch && App.ach() && App.ach().id === id ? ' acc' : ''), draggable: ch ? 'true' : 'false' },
+              h('div', { class: 'sa2-cbar', style: { background: ch && ch.color ? ch.color : 'transparent' } }),
+              h('div', { class: 'sa2-cl' }, l ? '2nd' : '1st'),
+              h('div', { class: 'sa2-cn' }, ch ? Model.chName(ch) : ''),
+              h('div', { class: 'sa2-clab' }, ch ? (ch.label || Model.chName(ch)) : ''),
+              ch ? W.hbar(() => Engine.lvl(id, 'Post Fader')) : h('div', { class: 'hbar off' }));
+            c.dataset.tip = ch ? `${Model.chName(ch)} ${ch.label}${onSurface ? '\n(liegt gerade auf der Oberfläche)' : ''}\nDoppelklick: Label bearbeiten` : 'leer';
+            c.addEventListener('click', (e) => cellClick(b, i, l, e));
+            c.addEventListener('dblclick', () => { if (ch) editLabel(ch); });
+            c.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              UI.ctx(e, [
+                { head: `B${b + 1} · ${bay.main ? 'Main ' + (i - P().strips + 1) : 'Strip ' + (i + 1)} · ${l ? '2nd' : '1st'} Layer` },
+                { label: 'Channel to Access', dis: !ch, action: () => App.setAccess(id) },
+                { label: 'Edit Label …', dis: !ch, action: () => editLabel(ch) },
+                { label: 'Clear', dis: !ch, action: () => { cell(b, i, l)[l] = null; } },
+                { label: 'Assign selected channels here', dis: !ui.sel.length, action: () => assignAt(b, i, l, ui.sel) },
+                { label: 'Show this layer on the surface', action: () => { D().bank = b; D().layer[i] = l; } },
+              ]);
+            });
+            c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', JSON.stringify({ from: { b, i, l } })); e.dataTransfer.effectAllowed = 'copyMove'; });
+            c.addEventListener('dragover', (e) => { e.preventDefault(); c.classList.add('drop'); });
+            c.addEventListener('dragleave', () => c.classList.remove('drop'));
+            c.addEventListener('drop', (e) => {
+              e.preventDefault(); c.classList.remove('drop');
+              let d = null; try { d = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (err) { return; }
+              if (d.ids) assignAt(b, i, l, d.ids);
+              else if (d.from) {
+                const a = cell(d.from.b, d.from.i, d.from.l), z = cell(b, i, l);
+                const va = a[d.from.l];
+                if (e.ctrlKey || e.altKey) z[l] = va; else { const vz = z[l]; z[l] = va; a[d.from.l] = vz; }
+              }
+              UI.changed();
+            });
+            col.append(c);
+          }
+          strips.append(col);
+        }
+        area.append(h('div', { class: 'sa2-bay' + (bay.main ? ' main' : '') }, h('div', { class: 'sa2-bh' }, bay.name), strips));
+      }
+    });
+    return area;
+  }
+
+  Pages['strip-assign'] = {
+    title: 'Strip Assign',
+    render(root) {
+      if (ui.bank == null || ui.bank > 5) ui.bank = D().bank;
+      const bankTabs = h('div', { class: 'sa2-banks' }, ...[0, 1, 2, 3, 4, 5].map((b) => {
+        const t = UI.btn('', { cls: 'sa2-bank', text: () => `B${b + 1}` + (D().bank === b ? '  ●' : ''), on: () => ui.bank === b, onCls: 'on-blue', tip: 'Bank anzeigen (● = aktive Bank an der Oberfläche)', click: () => { ui.bank = b; ui.pick = null; } });
+        t.addEventListener('dblclick', () => { D().bank = b; UI.changed(); });
+        return t;
+      }), UI.btn('Activate Bank', { cls: 'small', dis: () => D().bank === ui.bank, tip: 'Angezeigte Bank auf der Oberfläche aktiv schalten', click: () => { D().bank = ui.bank; } }));
+      const modes = h('div', { class: 'sa2-modes' }, ...MODES.map(([m, l, tip]) => UI.btn(l, { cls: 'sa2-mode', on: () => ui.mode === m, onCls: m === 'clear' ? 'on-red' : 'on-white', tip, click: () => { ui.mode = m; ui.pick = null; } })));
+      const pal = h('div', { class: 'sa2-pal' }, ...COLOURS.map((col) => {
+        const d = h('div', { class: 'sa2-sw', style: { background: col } });
+        UI.bind(() => d.classList.toggle('on', ui.colour === col));
+        d.addEventListener('click', () => { ui.colour = col; ui.mode = 'colour'; UI.changed(true); });
+        return d;
+      }), UI.btn('Apply to selection', { cls: 'small', dis: () => !ui.sel.length, click: () => { for (const id of ui.sel) M().channels[id].color = ui.colour; } }),
+      UI.btn('No Colour', { cls: 'small', dis: () => !ui.sel.length, click: () => { for (const id of ui.sel) M().channels[id].color = null; } }));
+      UI.bind(() => { pal.style.display = ui.mode === 'colour' ? '' : 'none'; });
+      const status = h('div', { class: 'sa2-status' });
+      UI.bind(() => {
+        const m = MODES.find((x) => x[0] === ui.mode);
+        status.textContent = ui.pick ? `Quelle: B${ui.pick.b + 1} · ${stripName(ui.pick.i)} (${ui.pick.l ? '2nd' : '1st'}) – jetzt Zielstreifen anklicken` : m[2];
+      });
+      root.append(h('div', { class: 'sa2' }, channelList(),
+        h('div', { class: 'panel sa2-main' },
+          h('div', { class: 'sa2-top' }, bankTabs, h('div', { class: 'grow' }), modes),
+          pal, status, surface(),
+          h('div', { class: 'sa2-legend hint' }, 'Jede Spalte = ein Faderstreifen, oben 1st Layer, unten 2nd Layer. Hell umrandet = liegt aktuell auf der Oberfläche. Ziehen & Ablegen: Kanal aus der Liste → Streifen = zuweisen; Streifen → Streifen = tauschen (mit Strg/Alt: duplizieren). Die klassische Faderansicht findest du unter Strip Faders (Strg+9 erneut).'))));
     },
   };
 })();
@@ -5799,17 +6098,18 @@ const Help = (() => {
   const EX = [
     { t: 'Online gehen', d: 'Öffne Settings → Connection. Rechtsklick auf „Studio 1 mc2 56“ → Connect → OK. Unten rechts in der Statusleiste zeigt das Wolken-Symbol (Tooltip) die verbundene IP-Adresse.', ok: () => App.online() },
     { t: 'Seiten wechseln', d: 'Öffne über das Seitenmenü (☰ neben dem Logo oder Page in der Menüleiste) das Main Display und anschließend Bus Assign. Mit den Pfeilen ‹ › neben dem Seitenmenü springst du zwischen den zuletzt besuchten Seiten.', ok: () => D().visited && D().visited['main-display'] && D().visited['bus-assign'] },
-    { t: 'Kanal in Access holen', d: 'Öffne Page → Strip Assign und drücke bei „Vox Lead“ (Strip 13) die Sel-Taste. Der Kanal erscheint oben im Access-Feld (INP 13 / Vox Lead).', ok: () => isStudio1() && sys().access === 'INP13' },
+    { t: 'Kanal in Access holen', d: 'Öffne Page → Strip Assign → Strip Faders und drücke bei „Vox Lead“ (Strip 13) die Sel-Taste. Der Kanal erscheint oben im Access-Feld (INP 13 / Vox Lead).', ok: () => isStudio1() && sys().access === 'INP13' },
     { t: 'Kanal per Access/Assign-Tastatur wählen', d: 'Öffne Window → Access/Assign (Strg+Q). Drücke INP und dann 2. Die Snare (INP 2) ist jetzt in Access.', ok: () => isStudio1() && sys().access === 'INP2' && D().flags && D().flags.keypad },
     { t: 'EQ einstellen', d: 'Mit der Snare (INP 2) in Access: Main Display öffnen, EQ ist eingeschaltet. Hebe Band 3 auf mindestens +3.00dB an (Feld anklicken und Pfeiltasten, Mausrad oder +).', ok: () => isStudio1() && ch('INP2') && ch('INP2').eq.on && ch('INP2').eq.b[2].gain >= 3 },
     { t: 'Kompressor aktivieren', d: 'Hole „E-Git“ (INP 8) in Access, schalte im Main Display den Compressor ein (Taste in der unteren Reihe) und stelle die Ratio auf mindestens 4:1 (Compressor-Grafik anklicken öffnet die Parameter).', ok: () => isStudio1() && ch('INP8') && ch('INP8').comp.on && ch('INP8').comp.ratio >= 4 },
     { t: 'Aux-Send setzen', d: 'Mit „A-Git“ (INP 9) in Access: Page → Buses → Bus Assign. Schalte AUX 1 („Mon 1“) ein (grün) und stelle den Pegel auf mindestens -10dB.', ok: () => isStudio1() && ch('INP9') && ch('INP9').aux[1] && ch('INP9').aux[1].on && ch('INP9').aux[1].level >= -10 },
     { t: 'Signal verbinden', d: 'Signal List: links Miscellaneous → Oscillator → „Sine 1“ wählen; rechts DSP Inputs → Inputs → „Input 30 Mono“ wählen; dann Connect. Die Linie in der Mitte zeigt die Verbindung.', ok: () => isStudio1() && sys().mixer.conn['dsp:INP30:in:M#A'] === 'misc:sine1' },
-    { t: 'VCA benutzen', d: 'Senke den VCA 1 „Drums“ um mindestens 6 dB ab (z. B. Strip Assign → Main 1, oder VCA 1 in Access holen und im Main Display den Fader ziehen). Alle Drum-Kanäle werden leiser – ihre eigenen Fader bewegen sich nicht.', ok: () => isStudio1() && ch('VCA1') && ch('VCA1').fader.level <= -6 },
+    { t: 'VCA benutzen', d: 'Senke den VCA 1 „Drums“ um mindestens 6 dB ab (z. B. Strip Faders → Main 1, oder VCA 1 in Access holen und im Main Display den Fader ziehen). Alle Drum-Kanäle werden leiser – ihre eigenen Fader bewegen sich nicht.', ok: () => isStudio1() && ch('VCA1') && ch('VCA1').fader.level <= -6 },
     { t: 'Snapshot speichern', d: 'Page → Snapshots → Snapshot List: Ordner wählen und „Save“ drücken. Ein neuer Snapshot „snapshot0000…“ entsteht und erscheint oben rechts als Last Snapshot.', ok: () => D().flags && D().flags.snapSaved },
     { t: 'Snapshot laden', d: 'Wähle im Ordner „Show“ den Snapshot „Moderation“ und drücke Load. Beobachte die Fader der Moderationsmikros und Gruppen.', ok: () => isStudio1() && sys().lastSnap === 'Moderation' },
-    { t: 'Cuelist mit Überblendung', d: 'Page → Snapshots → Cuelist: drücke mehrmals GO / NEXT. Bei Cues mit Fade-Zeit fahren die Fader sichtbar (z. B. im Strip Assign).', ok: () => isStudio1() && sys().mixer.cuePos >= 2 },
-    { t: 'Faderstreifen zuweisen (FIRST LAST)', d: 'Hole INP 33 in Access. Access/Assign: FIRST LAST drücken, dann im Strip Assign Sel auf Strip 1 und Sel auf Strip 4. Die Streifen 1–4 zeigen jetzt INP 33–36.', ok: () => D().flags && D().flags.firstlast },
+    { t: 'Cuelist mit Überblendung', d: 'Page → Snapshots → Cuelist: drücke mehrmals GO / NEXT. Bei Cues mit Fade-Zeit fahren die Fader sichtbar (z. B. in Strip Faders).', ok: () => isStudio1() && sys().mixer.cuePos >= 2 },
+    { t: 'Faderstreifen zuweisen (FIRST LAST)', d: 'Hole INP 33 in Access. Access/Assign: FIRST LAST drücken, dann in Strip Faders Sel auf Strip 1 und Sel auf Strip 4. Die Streifen 1–4 zeigen jetzt INP 33–36.', ok: () => D().flags && D().flags.firstlast },
+    { t: 'Neue Strip-Assign-Seite', d: 'Page → Strip Assign: Bank B3 anzeigen, links unter INP die Kanäle INP 1 bis INP 8 markieren (INP 1 anklicken, mit Umschalt INP 8) und auf „Strip 1“ (1st Layer) klicken oder hinüberziehen. Färbe sie danach mit Colour ein.', ok: () => { const b = sys() && sys().mixer.desk.banks[2]; return !!b && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => b[i] && b[i][0] === 'INP' + (i + 1)) && !!ch('INP1') && !!ch('INP1').color; } },
     { t: 'Production sichern', d: 'Page → Production → Production List: Mit Update die aktive Production überschreiben oder mit Save eine neue anlegen. Erst dadurch werden auch neue Snapshots dauerhaft gespeichert!', ok: () => D().flags && D().flags.prodSaved },
     { t: 'Production übertragen (online)', d: 'Page → Production → File Transfer: links „Local Control System → Productions“ anklicken (Ziel), rechts unter Studio 1 → Productions eine Production wählen, Rechtsklick → Transfer.', ok: () => D().flags && D().flags['transfer:Production:toLocal'] },
     { t: 'Offline vorbereiten', d: 'Trenne die Verbindung (Settings → Connection → Rechtsklick → Disconnect). Lade offline in der Production List die übertragene Production. Jetzt kannst du ohne Konsole Einstellungen vorbereiten.', ok: () => D().flags && D().flags['prodLoaded:local'] && !App.online() },
@@ -5825,7 +6125,7 @@ const Help = (() => {
     ['Production List / File Transfer', 'Strg+8', 'Produktionen laden/speichern; Dateien zwischen Local Control System, Konsole und Shared Folder übertragen.'],
     ['Extra Buttons', '–', 'Frei programmierbare Touch-Tasten.'],
     ['Monitoring Panel', '–', 'Regieraum-Abhöre (CRM 1/2), DIM, CUT, AFL/PFL, Talkback, Kopfhörer, Cuelist-Tasten.'],
-    ['Strip Assign', 'Strg+9', 'Virtuelle Faderstreifen: Meter, Flip, Sel, Mute, Pegel, Fader, Label.'],
+    ['Strip Assign / Strip Faders', 'Strg+9', 'Strip Assign (ab Software 10.12): Bänke und Bays der Oberfläche im Überblick, Kanäle zuweisen, verschieben, duplizieren, tauschen, Labels und Farben. Strip Faders: virtuelle Faderstreifen mit Meter, Flip, Sel, Mute, Pegel, Fader, Label.'],
   ];
   const KEYS = [
     ['Strg+1 … Strg+9', 'Seitengruppe aufrufen; erneut drücken wechselt zur nächsten Seite der Gruppe. Falls der Browser Strg+Ziffer selbst nutzt: Alt+Umschalt+Ziffer.'],
@@ -5902,7 +6202,7 @@ const Help = (() => {
               h('div', { class: 'ex-t' }, h('b', {}, e.t), h('div', {}, e.d)))));
             body.append(h('div', { class: 'row' }, UI.btn('Fortschritt zurücksetzen', { click: () => { D().done = {}; D().flags = {}; D().visited = {}; App.save(); render(); } })));
           } else if (ui.tab === 'pages') {
-            body.append(h('div', { class: 'hint' }, 'Die Software zeigt dieselben Seiten wie das zentrale GUI der Konsole. Ergänzt werden Strip Assign (virtuelle Fader) und File Transfer.'));
+            body.append(h('div', { class: 'hint' }, 'Die Software zeigt dieselben Seiten wie das zentrale GUI der Konsole. Ergänzt werden Strip Assign/Strip Faders und File Transfer.'));
             for (const [n, k, d] of PAGES) body.append(h('div', { class: 'kv' }, h('b', {}, n), h('span', { class: 'kv-k' }, k), h('div', {}, d)));
           } else if (ui.tab === 'keys') {
             for (const [k, d] of KEYS) body.append(h('div', { class: 'kv' }, h('span', { class: 'kbd' }, k), h('div', {}, d)));

@@ -79,6 +79,7 @@ const Model = (() => {
       fader: { level: type === 'INP' ? -128 : 0, mute: false, afl: false, pfl: false },
       aux: {}, grp: [], sum: [], vca: [],
       meterPick: type === 'INP' ? 'Pre Fader' : 'Post Fader',
+      color: null,
       order: ['filters', 'eq', 'insert', 'gate', 'exp', 'comp', 'lim', 'deess', 'delay', 'digamp'],
       snapIso: false,
     };

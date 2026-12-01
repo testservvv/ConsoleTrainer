@@ -16,9 +16,9 @@ const Shell = (() => {
     { key: 'production', label: 'Production', sc: 'Ctrl+8', n: 8, pages: ['production-list', 'file-transfer'] },
     { key: 'extra', label: 'Extra Buttons', pages: ['extra-buttons'] },
     { key: 'monitoring', label: 'Monitoring Panel', pages: ['monitoring-panel'] },
-    { key: 'strip', label: 'Strip Assign', sc: 'Ctrl+9', n: 9, pages: ['strip-assign'] },
+    { key: 'strip', label: 'Strip Assign', sc: 'Ctrl+9', n: 9, pages: ['strip-assign', 'strip-faders'] },
   ];
-  const NO_CMETER = new Set(['strip-assign', 'metering-1', 'metering-2', 'metering-3', 'metering-4', 'main-faders', 'monitoring-panel']);
+  const NO_CMETER = new Set(['strip-assign', 'strip-faders', 'metering-1', 'metering-2', 'metering-3', 'metering-4', 'main-faders', 'monitoring-panel']);
   const st = { page: null, hist: [], hi: -1, els: {} };
 
   /* ---------------- Aufbau ---------------- */
@@ -191,7 +191,7 @@ const Shell = (() => {
   function buildCMeter() {
     const chs = mainStripChannels();
     const m = App.sys.mixer;
-    const key = chs.join(',') + '|' + chs.map((id) => (id && m.channels[id] ? m.channels[id].label + m.channels[id].fmt : '')).join(',') + App.sys.id;
+    const key = chs.join(',') + '|' + chs.map((id) => (id && m.channels[id] ? m.channels[id].label + m.channels[id].fmt + m.channels[id].color : '')).join(',') + App.sys.id;
     if (key === cmKey && st.els.cm.childElementCount) return;
     cmKey = key;
     const cm = st.els.cm;
@@ -201,7 +201,7 @@ const Shell = (() => {
       const cell = h('div', { class: 'cm-cell t-' + (c ? Model.TYPE_INFO[c.type].tint : 'none') + (c && c.fmt !== 'mono' ? ' wide' : '') });
       if (c) {
         cell.append(W.chMeter(() => id, { scale: 'compact', point: 'Post Fader' }));
-        cell.append(h('div', { class: 'cm-lbl' }, c.label || Model.chName(c)));
+        cell.append(h('div', { class: 'cm-lbl', style: c.color ? { boxShadow: `inset 0 3px 0 ${c.color}` } : {} }, c.label || Model.chName(c)));
         cell.addEventListener('click', () => App.setAccess(id));
       } else {
         cell.append(W.meter({ ch: () => null, legs: () => ['M'], scale: 'compact', ctx: false }), h('div', { class: 'cm-lbl' }, ''));
